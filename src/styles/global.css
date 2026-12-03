@@ -11,7 +11,7 @@
   --font-display: 'Fraunces Variable', Georgia, serif;
   --font-body: 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --measure: 42.5rem;
+  --measure: 50rem;
   --gutter: clamp(1.25rem, 5vw, 2.5rem);
   --font-step-1: calc(1.125rem * 1.25);
   --font-step-2: calc(var(--font-step-1) * 1.25);
@@ -43,7 +43,7 @@ body {
 
 main.site-width {
   flex: 1;
-  padding-block: clamp(3rem, 9vw, 6rem) clamp(4rem, 9vw, 6rem);
+  padding-block: clamp(1.5rem, 5vw, 3rem) clamp(1.5rem, 5vw, 3rem);
 }
 
 h1,
@@ -56,12 +56,12 @@ h6 {
   font-family: var(--font-display);
   font-weight: 500;
   font-variation-settings: 'SOFT'10;
-  line-height: 1.15;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 h1 {
-  font-size: clamp(var(--font-step-3), 6vw, var(--font-step-4));
+  font-size: clamp(var(--font-step-2), 6vw, var(--font-step-3));
   letter-spacing: -0.025em;
   text-wrap: balance;
 }

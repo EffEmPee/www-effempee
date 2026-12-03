@@ -98,6 +98,7 @@ export default config({
       schema: {
         intro: fields.text({
           label: "Intro",
+          description: "Use [texto](/blog) ou [texto](https://exemplo.com) para inserir links.",
           multiline: true,
           validation: { isRequired: true },
         }),

@@ -11,11 +11,8 @@ const social: SiteLinks = {};
 export const SITE = {
   name: "Felipe Pierotti",
   description:
-    "Meu blog e caderno de notas sobre tecnologia, leituras e o que aprendo pelo caminho.",
-  navigation: [
-    { label: "Blog", href: "/blog" },
-    { label: "About", href: "/about" },
-  ],
+    "Um pouco da minha trajetória como desenvolvedor e quase cientista da computação.",
+  navigation: [{ label: "Blog", href: "/blog" }],
   rss: "/rss.xml",
   social,
 } as const;

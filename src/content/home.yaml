@@ -1,9 +1,23 @@
 intro: >-
-  Este é meu caderno de notas sobre tecnologia, leituras e o que aprendo pelo
-  caminho.
+  Desenvolvedor e quase cientista da computação.
 
-  Escrevo aqui para organizar as ideias e compartilhar o que descubro.
-now: Montando este site e reunindo as primeiras notas.
+
+  Sou técnico em Informática pelo [IFPR](https://ifpr.edu.br/londrina/) e
+  atualmente curso Ciências da Computação na [UFSC](https://cco.ufsc.br/). 
+
+
+  Minha maior bagagem vem da área de desenvolvimento web, mas ultimamente tenho
+  mirado meus estudos e experimentos para área de Inteligência Artificial, mais
+  especificamente estudando a aplicação de LLM's em documentos normativos, 
+  alinhado com o meu Trabalho de Conclusão de Curso.
+
+
+  Este é um espaço sem fronteiras, onde eu escrevo o que quero compartilhar, do
+  conteúdo técnico até alguma reflexão.
+
+
+  Fique a vontade para ter dúvidas e entrar em contato.
+now: Estudando estratégias de RAG em documentos normativos
 photo: ../assets/home/photo.jpeg
 fitnessDescription: |-
   Estou sempre treinando, seja indo à academia, pedalando ou correndo.
