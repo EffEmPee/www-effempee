@@ -1,0 +1,81 @@
+---
+import "@fontsource-variable/fraunces/soft.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-sans/400-italic.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { SITE } from "../lib/site";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  image,
+  type = "website",
+  noindex = false,
+} = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+const site = Astro.site ?? Astro.url;
+const canonical = new URL(Astro.url.pathname, site);
+// const ogImage = new URL(image, site);
+const { PUBLIC_UMAMI_SCRIPT_URL, PUBLIC_UMAMI_WEBSITE_ID, PUBLIC_SITE_DOMAIN } =
+  import.meta.env;
+const loadUmami =
+  import.meta.env.PROD && PUBLIC_UMAMI_SCRIPT_URL && PUBLIC_UMAMI_WEBSITE_ID;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE.name}
+      href={SITE.rss}
+    />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <!-- <meta property="og:image" content={ogImage} /> -->
+    <meta property="og:url" content={canonical} />
+    {loadUmami && (
+      <script
+        is:inline
+        defer
+        src={PUBLIC_UMAMI_SCRIPT_URL}
+        data-website-id={PUBLIC_UMAMI_WEBSITE_ID}
+        data-domains={PUBLIC_SITE_DOMAIN}
+      ></script>
+    )}
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">
+      Pular para o conteúdo
+    </a>
+    <Header />
+    <main class="site-width" id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

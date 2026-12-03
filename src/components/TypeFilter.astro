@@ -1,0 +1,58 @@
+---
+import { POST_TYPES, type PostType } from '../lib/posts';
+
+interface Props {
+  current?: PostType;
+}
+
+const { current } = Astro.props;
+const filters = [
+  { type: undefined, label: 'Todos', href: '/blog' },
+  ...Object.entries(POST_TYPES).map(([type, { plural }]) => ({
+    type,
+    label: plural,
+    href: `/blog/type/${type}`,
+  })),
+];
+---
+
+<nav class="type-filter" aria-label="Filtrar por tipo">
+  <ul class="plain-list inline-links">
+    {filters.map(({ type, label, href }) => (
+      <li><a href={href} aria-current={current === type ? 'page' : undefined}>{label}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .type-filter {
+    margin-block-end: 2rem;
+  }
+
+  .type-filter ul {
+    gap: 0.5rem;
+  }
+
+  a {
+    display: block;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+    color: var(--text);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  a:hover,
+  a[aria-current] {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+
+  a[aria-current] {
+    background-color: var(--surface);
+    font-weight: 600;
+  }
+</style>

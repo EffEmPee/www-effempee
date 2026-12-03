@@ -1,0 +1,41 @@
+---
+interface Props {
+  src: string;
+  height?: number;
+  title?: string;
+}
+
+const {
+  src,
+  height = 454,
+  title = "Atividades recentes no Strava",
+} = Astro.props;
+---
+
+<div class="strava-frame">
+  <iframe
+    src={src}
+    title={title}
+    width="300"
+    height={height}
+    frameborder="0"
+    scrolling="no"
+    loading="lazy"
+  ></iframe>
+</div>
+
+<style>
+  .strava-frame {
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .strava-frame iframe {
+    display: block;
+    max-width: 100%;
+  }
+</style>

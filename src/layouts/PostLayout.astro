@@ -1,0 +1,133 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import { POST_TYPES, postHref, postTags, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { title, summary, date, type, externalUrl } = post.data;
+const tags = [...postTags(post)];
+const words = post.body?.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+const minutes = Math.max(1, Math.ceil(words / 220));
+const source = type === 'link' && externalUrl ? new URL(externalUrl) : undefined;
+const webSource = source?.protocol === 'https:' || source?.protocol === 'http:' ? source : undefined;
+---
+
+<BaseLayout title={title} description={summary?.trim() || undefined} type="article">
+  <article>
+    <header class="post-header">
+      <a class="back-link" href="/blog">Blog</a>
+      <h1>{title}</h1>
+      <div class="post-meta">
+        <FormattedDate date={date} />
+        <a class="post-type" href={`/blog/type/${type}`}>{POST_TYPES[type].label}</a>
+        <span>{minutes} min de leitura</span>
+      </div>
+      {tags.length > 0 && (
+        <ul class="tag-list" aria-label="Tags">
+          {tags.map(([slug, label]) => <li><a href={`/tags/${slug}`}>{label}</a></li>)}
+        </ul>
+      )}
+    </header>
+    {webSource && (
+      <p class="external-source">
+        <a href={webSource.href} rel="external">Abrir link original</a>
+        <span>{webSource.hostname}</span>
+      </p>
+    )}
+    <div class="prose"><slot /></div>
+  </article>
+  {(older || newer) && (
+    <nav class="adjacent" aria-label="Publicações próximas">
+      {older && (
+        <div>
+          <p>Anterior</p>
+          <a href={postHref(older)} rel="prev">{older.data.title}</a>
+        </div>
+      )}
+      {newer && (
+        <div class="newer">
+          <p>Próximo</p>
+          <a href={postHref(newer)} rel="next">{newer.data.title}</a>
+        </div>
+      )}
+    </nav>
+  )}
+</BaseLayout>
+
+<style>
+  .post-header {
+    padding-block-end: 1.75rem;
+    border-block-end: 1px solid var(--border);
+    margin-block-end: 2.25rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-block-end: 1rem;
+    font-size: 0.9375rem;
+  }
+
+  h1 {
+    margin-block-end: 0.8rem;
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    color: var(--muted);
+    font: 400 0.875rem/1.5 var(--font-mono);
+  }
+
+  .post-meta a:hover {
+    color: var(--accent-strong);
+  }
+
+  .tag-list {
+    margin-block-start: 0.85rem;
+  }
+
+  .external-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 1rem;
+    border-inline-start: 2px solid var(--accent);
+    margin-block-end: 1.5rem;
+    background: var(--surface);
+    overflow-wrap: anywhere;
+  }
+
+  .external-source span,
+  .adjacent p {
+    color: var(--muted);
+    font: 400 0.875rem/1.5 var(--font-mono);
+  }
+
+  .adjacent {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--border);
+    margin-block-start: 3.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .adjacent p {
+    margin-block-end: 0.25rem;
+  }
+
+  .newer {
+    grid-column: 2;
+    text-align: end;
+  }
+</style>

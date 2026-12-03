@@ -1,0 +1,26 @@
+---
+interface Props {
+  level: 1 | 2 | 3 | 4 | 5 | 6;
+  id: string;
+}
+
+const { level, id } = Astro.props;
+const Tag = `h${level}` as const;
+---
+
+<Tag id={id}>
+  <slot />{' '}
+  <a class="heading-anchor" href={`#${id}`} aria-label="Link para esta seção">#</a>
+</Tag>
+
+<style>
+  .heading-anchor {
+    font: 400 0.65em/1 var(--font-mono);
+    text-decoration: none;
+  }
+
+  .heading-anchor:hover,
+  .heading-anchor:focus-visible {
+    text-decoration: underline;
+  }
+</style>

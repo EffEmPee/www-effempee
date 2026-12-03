@@ -1,0 +1,20 @@
+name: Scheduled deploy
+
+on:
+  schedule:
+    - cron: '10 3 * * *' # Todo dia às 00:10 em São Paulo (03:10 UTC)
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Acionar o deploy hook da Vercel
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::error::Secret DEPLOY_HOOK_URL não configurada"
+            exit 1
+          fi
+          curl --fail --silent --show-error -X POST "$DEPLOY_HOOK_URL"

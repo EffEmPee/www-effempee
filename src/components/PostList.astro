@@ -1,0 +1,93 @@
+---
+import FormattedDate from './FormattedDate.astro';
+import { POST_TYPES, postHref, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  groupByYear?: boolean;
+  emptyMessage?: string;
+}
+
+const { posts, groupByYear = true, emptyMessage = 'Ainda não há publicações aqui.' } = Astro.props;
+const groups = new Map<number | null, Post[]>();
+for (const post of posts) {
+  const year = groupByYear ? post.data.date.getUTCFullYear() : null;
+  const group = groups.get(year);
+  if (group) {
+    group.push(post);
+  } else {
+    groups.set(year, [post]);
+  }
+}
+---
+
+{posts.length === 0 && <p class="empty">{emptyMessage}</p>}
+{[...groups].map(([year, entries]) => (
+  <div class="post-group">
+    {year !== null && <h2>{year}</h2>}
+    <ul class="plain-list post-list">
+      {entries.map((post) => (
+        <li class="post-row">
+          <FormattedDate date={post.data.date} format="short" omitYear={year !== null} />
+          <a href={postHref(post)}>{post.data.title}</a>
+          <span class="post-type">{POST_TYPES[post.data.type].label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+))}
+
+<style>
+  .post-group + .post-group {
+    margin-block-start: 1.75rem;
+  }
+
+  h2 {
+    margin-block-end: 0.65rem;
+    color: var(--muted);
+    font: 400 0.9375rem/1.5 var(--font-mono);
+  }
+
+  .post-list {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .post-row {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.25rem clamp(0.625rem, 2.5vw, 1.5rem);
+    padding-block: 0.875rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .post-row a {
+    color: var(--text);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--accent);
+  }
+
+  .post-row a:hover,
+  .post-row a:visited {
+    color: var(--accent-strong);
+  }
+
+  .post-row .post-type {
+    white-space: nowrap;
+  }
+
+  .empty {
+    color: var(--muted);
+  }
+
+  @media (max-width: 34rem) {
+    .post-row {
+      grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr);
+    }
+
+    .post-row .post-type {
+      grid-column: 2;
+    }
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import TypeFilter from '../../../components/TypeFilter.astro';
+import { getPublishedPosts, POST_TYPES, type PostType } from '../../../lib/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPublishedPosts();
+  const types = Object.keys(POST_TYPES) as PostType[];
+  return types.map((type) => ({
+    params: { type },
+    props: { type, posts: posts.filter((post) => post.data.type === type) },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { type, posts } = Astro.props;
+const title = POST_TYPES[type].plural;
+---
+
+<BaseLayout title={title} description={`Publicações do tipo ${POST_TYPES[type].label.toLowerCase()} no blog.`}>
+  <header class="page-heading"><h1>{title}</h1></header>
+  <TypeFilter current={type} />
+  <PostList posts={posts} emptyMessage="Ainda não há publicações deste tipo." />
+</BaseLayout>

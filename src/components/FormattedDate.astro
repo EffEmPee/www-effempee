@@ -1,0 +1,31 @@
+---
+interface Props {
+  date: Date;
+  format?: 'long' | 'short';
+  omitYear?: boolean;
+}
+
+const { date, format = 'long', omitYear = false } = Astro.props;
+const formatter = new Intl.DateTimeFormat('pt-BR', {
+  // O campo date representa um dia do calendário, armazenado em UTC.
+  timeZone: 'UTC',
+  day: format === 'short' ? '2-digit' : 'numeric',
+  month: format === 'short' ? 'short' : 'long',
+  year: omitYear ? undefined : 'numeric',
+});
+const label = format === 'short'
+  ? formatter.formatToParts(date)
+    .filter(({ type }) => type !== 'literal')
+    .map(({ value }) => value.replace(/\.$/, ''))
+    .join(' ')
+  : formatter.format(date);
+---
+
+<time datetime={date.toISOString().slice(0, 10)}>{label}</time>
+
+<style>
+  time {
+    color: var(--muted);
+    font: 400 0.875rem/1.5 var(--font-mono);
+  }
+</style>

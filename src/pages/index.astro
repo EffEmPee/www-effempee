@@ -1,16 +1,156 @@
 ---
+import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
+import PostList from "../components/PostList.astro";
+import StravaWidget from "../components/StravaWidget.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getPublishedPosts } from "../lib/posts";
+
+const [home, posts] = await Promise.all([
+  getEntry("home", "home"),
+  getPublishedPosts(),
+]);
+if (!home)
+  throw new Error("Conteúdo da Home ausente em src/content/home.yaml.");
+
+const { intro, now, photo, fitnessDescription, stravaWidgetUrl } = home.data;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <section class="intro" aria-labelledby="intro-title">
+    <div class="intro-heading">
+      <h1 id="intro-title">Oi, eu sou o Felipe 🤘</h1>
+      {photo && (
+        <Image
+          src={photo}
+          alt=""
+          width={130}
+          height={130}
+          fit="cover"
+          class="avatar"
+        />
+      )}
+    </div>
+    <p class="intro-text">{intro}</p>
+    {now?.trim() && (
+      <p class="now">
+        <strong lang="en">Agora</strong>
+        <span>{now}</span>
+      </p>
+    )}
+  </section>
+
+  {stravaWidgetUrl && (
+    <section class="fitness-section" aria-labelledby="">
+      <p class="fitness-description">{fitnessDescription}</p>
+
+      <StravaWidget src={stravaWidgetUrl} height={160} />
+    </section>
+  )}
+
+  <section class="recent" aria-labelledby="recent-title">
+    <div class="section-heading">
+      <h2 id="recent-title">Posts recentes</h2>
+      <a href="/blog">
+        ver todos <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <PostList posts={posts.slice(0, 5)} groupByYear={false} />
+  </section>
+</BaseLayout>
+
+<style>
+  .intro-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1.25rem;
+  }
+
+  h1 {
+    font-size: clamp(var(--font-step-3), 7vw, var(--font-step-5));
+    text-wrap: wrap;
+  }
+
+  h1 span {
+    text-decoration: underline var(--accent) 2px;
+    text-underline-offset: 0.14em;
+  }
+
+  .avatar {
+    flex: none;
+    inline-size: clamp(3.75rem, 13vw, 6.5rem);
+    aspect-ratio: 1;
+    border-radius: 0.2rem;
+    object-fit: cover;
+  }
+
+  .intro-text {
+    max-inline-size: 58ch;
+    white-space: pre-line;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .now {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.9rem;
+    padding: 0.75rem 1rem;
+    border-inline-start: 2px solid var(--accent);
+    margin-block-start: 1.75rem;
+    background: var(--surface);
+    font-size: 1rem;
+  }
+
+  .now strong {
+    color: var(--accent-strong);
+    font: 400 0.875rem/1.5 var(--font-mono);
+  }
+
+  .recent {
+    margin-block-start: clamp(3rem, 8vw, 4.5rem);
+  }
+
+  .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block-end: 1rem;
+  }
+
+  .fitness-section {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin-block: 2rem;
+  }
+
+  .fitness-description {
+    white-space: pre-line;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 640px) {
+    .fitness-section {
+      grid-template-columns: 1fr 300px;
+      align-items: start;
+    }
+  }
+
+  .section-heading a,
+  .home-links {
+    font-size: 0.9375rem;
+  }
+
+  .home-links {
+    margin-block-start: 2.25rem;
+  }
+</style>
